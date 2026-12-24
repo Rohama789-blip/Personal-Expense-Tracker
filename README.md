@@ -76,7 +76,7 @@ pip install -r requirements.txt
 
 ### 5. Configure Firebase
 
-Configure your Firebase service account credentials using environment variables. For local development, keep sensitive credentials in a `.env` file and never commit private keys to GitHub.
+Configure your Firebase service account credentials using environment variables. For local development, keep sensitive credentials in a `backend/.env` file and never commit private keys to GitHub.
 
 ### 6. Run the Application
 
@@ -86,7 +86,7 @@ uvicorn main:app --reload
 
 Open the application at:
 
-`http://127.0.0.1:8000`
+`http://127.0.0.1:8000/app`
 
 ## 🔐 Environment Variables
 
@@ -95,7 +95,7 @@ Configure the Firebase credentials required by the backend:
 - `FIREBASE_CREDENTIALS_JSON` — Firebase service account JSON stored as an environment variable.
 - `FIREBASE_CREDENTIALS` — Optional path to a Firebase credentials JSON file for local development.
 
-Set the appropriate variable in your local `.env` file or deployment environment.
+Set the appropriate variable in your local `backend/.env` file or deployment environment.
 
 ## 🚀 Deployment
 
