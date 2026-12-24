@@ -8,6 +8,7 @@ try:
     firebase_admin = importlib.import_module("firebase_admin")
     credentials = importlib.import_module("firebase_admin.credentials")
     firestore = importlib.import_module("firebase_admin.firestore")
+    auth = importlib.import_module("firebase_admin.auth")
 except ModuleNotFoundError as exc:
     if exc.name and exc.name.startswith("firebase_admin"):
         raise RuntimeError(
@@ -15,7 +16,7 @@ except ModuleNotFoundError as exc:
         ) from exc
     raise
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -84,6 +85,17 @@ db = firestore.client()
 expenses_collection = db.collection("expenses")
 
 
+# Signed-in user, taken from the Firebase ID token
+def current_user(authorization: str = Header(default="")):
+    scheme, _, token = authorization.partition(" ")
+    if scheme != "Bearer" or not token:
+        raise HTTPException(status_code=401, detail="Please sign in")
+    try:
+        return auth.verify_id_token(token)["uid"]
+    except Exception:
+        raise HTTPException(status_code=401, detail="Please sign in again")
+
+
 # Expense model
 class Expense(BaseModel):
     title: str
@@ -126,9 +138,9 @@ def serve_js():
 
 # Get all expenses
 @app.get("/expenses")
-def get_expenses():
+def get_expenses(uid: str = Depends(current_user)):
     try:
-        docs = expenses_collection.stream()
+        docs = expenses_collection.where("uid", "==", uid).stream()
         expenses = []
 
         for doc in docs:
@@ -152,7 +164,7 @@ def get_expenses():
 
 # Add an expense
 @app.post("/expenses")
-def add_expense(expense: Expense):
+def add_expense(expense: Expense, uid: str = Depends(current_user)):
     if not expense.title.strip():
         raise HTTPException(
             status_code=400,
@@ -181,7 +193,7 @@ def add_expense(expense: Expense):
 
     try:
         doc_ref = expenses_collection.add(
-            expense.model_dump()
+            {**expense.model_dump(), "uid": uid}
         )[1]
 
         return {
@@ -198,12 +210,12 @@ def add_expense(expense: Expense):
 
 # Delete an expense
 @app.delete("/expenses/{expense_id}")
-def delete_expense(expense_id: str):
+def delete_expense(expense_id: str, uid: str = Depends(current_user)):
     try:
         doc_ref = expenses_collection.document(expense_id)
         doc = doc_ref.get()
 
-        if not doc.exists:
+        if not doc.exists or doc.to_dict().get("uid") != uid:
             raise HTTPException(
                 status_code=404,
                 detail="Expense not found",

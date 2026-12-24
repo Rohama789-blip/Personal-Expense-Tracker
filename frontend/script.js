@@ -1,3 +1,24 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import {
+    getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+const auth = getAuth(initializeApp({
+    apiKey: "AIzaSyBVB_Nm3-V1KMVGZAT9KaqRXcvm-TD1l4A",
+    authDomain: "personal-expense-tracker-ec34c.firebaseapp.com",
+    projectId: "personal-expense-tracker-ec34c",
+    appId: "1:596044032768:web:d48212a9f71bf555fee1e5"
+}));
+
+async function authFetch(url, options = {}) {
+    if (!auth.currentUser) throw new Error("Not signed in");
+    const token = await auth.currentUser.getIdToken();
+    return fetch(url, {
+        ...options,
+        headers: { ...options.headers, Authorization: `Bearer ${token}` }
+    });
+}
+
 const form = document.getElementById("expense-form");
 const expenseList = document.getElementById("expense-list");
 const totalCount = document.getElementById("total-count");
@@ -60,7 +81,7 @@ function renderExpenses() {
 
         deleteButton.addEventListener("click", async () => {
             try {
-                const response = await fetch(
+                const response = await authFetch(
                     `/expenses/${encodeURIComponent(expense.id)}`,
                     { method: "DELETE" }
                 );
@@ -84,7 +105,7 @@ function renderExpenses() {
 
 async function loadExpenses() {
     try {
-        const response = await fetch("/expenses");
+        const response = await authFetch("/expenses");
 
         if (!response.ok) {
             throw new Error("Could not load expenses");
@@ -113,7 +134,7 @@ form.addEventListener("submit", async (event) => {
     }
 
     try {
-        const response = await fetch("/expenses", {
+        const response = await authFetch("/expenses", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ title, amount, category, date })
@@ -136,4 +157,22 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
-loadExpenses();
+const authButton = document.getElementById("auth-btn");
+
+authButton.addEventListener("click", async () => {
+    try {
+        if (auth.currentUser) await signOut(auth);
+        else await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (error) {
+        message.textContent = "Sign-in failed. Please try again.";
+    }
+});
+
+onAuthStateChanged(auth, (user) => {
+    authButton.textContent = user ? "Sign out" : "Sign in with Google";
+    document.getElementById("user-email").textContent = user ? user.email : "";
+    expenses = [];
+    renderExpenses();
+    message.textContent = user ? "" : "Please sign in to see your expenses.";
+    if (user) loadExpenses();
+});
