@@ -5,32 +5,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Personal Expense Tracker</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 
     <div class="container">
         <header>
-            <h1>Personal Expense Tracker</h1>
-            <p>Manage your daily expenses easily.</p>
-            <button type="button" id="auth-btn">Sign in with Google</button>
-            <span id="user-email"></span>
+            <h1>Expense Tracker</h1>
+            <div class="account">
+                <span id="user-email"></span>
+                <button type="button" id="auth-btn">Sign in with Google</button>
+            </div>
         </header>
 
         <section class="summary">
-            <div class="card">
-                <h3>Total Expenses</h3>
-                <p id="total-count">0</p>
-            </div>
-
-            <div class="card">
-                <h3>Total Amount Spent</h3>
+            <div>
+                <h2>Total spent</h2>
                 <p id="total-amount">Rs 0.00</p>
             </div>
+            <p class="count">Expenses recorded: <strong id="total-count">0</strong></p>
         </section>
 
         <section class="form-section">
-            <h2>Add New Expense</h2>
+            <h2>Add an expense</h2>
 
             <form id="expense-form">
                 <label for="title">Expense Title</label>
@@ -67,11 +64,11 @@
                 <button type="submit">Add Expense</button>
             </form>
 
-            <p id="message"></p>
+            <p id="message" role="status"></p>
         </section>
 
         <section class="expenses-section">
-            <h2>All Expenses</h2>
+            <h2>Your expenses</h2>
 
             <div class="table-container">
                 <table>

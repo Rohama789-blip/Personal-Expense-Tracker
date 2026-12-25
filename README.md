@@ -1,108 +1,44 @@
-# 💰 Personal Expense Tracker
+# 💰 Expense Tracker
 
-A simple and user-friendly web application to manage personal expenses, track spending, and organize expenses by category. Built with **Python, FastAPI, HTML, CSS, JavaScript, and Firebase Firestore**.
+A web app for recording daily expenses. Sign in with Google and see only your own records.
 
-## 🌐 Live Demo
+**[Open the live app](https://personal-expense-tracker-rk.vercel.app/app)**
 
-**[🚀 Open Personal Expense Tracker](https://personal-expense-tracker-rk.vercel.app/)**
+## Features
+- Google sign-in with Firebase Authentication
+- Private data: the backend verifies every request and filters by user
+- Add and delete expenses, with category and date
+- Running total and expense count
+- Works on desktop and mobile
 
-## ✨ Features
+## Tech stack
+| Layer | Tools |
+|---|---|
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python, FastAPI |
+| Auth and database | Firebase Authentication, Firestore |
+| Hosting | Vercel |
 
-- ➕ Add new expenses
-- 📋 View all recorded expenses
-- 🗂️ Categorize expenses
-- 📅 Track expenses by date
-- 🗑️ Delete expenses
-- ☁️ Store expense records in Firebase Firestore
-- 📱 Simple and user-friendly interface
-- 🚀 Deployed on Vercel
-
-## 🛠️ Technologies Used
-
-- **Backend:** Python, FastAPI
-- **Frontend:** HTML, CSS, JavaScript
-- **Database:** Firebase Firestore
-- **Deployment:** Vercel
-- **Version Control:** Git and GitHub
-
-## 📁 Project Structure
-
-```text
-Personal-Expense-Tracker/
-├── backend/
-│   └── main.py
-├── frontend/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-├── main.py
-├── requirements.txt
-├── vercel.json
-├── .gitignore
-└── README.md
-```
-
-## ⚙️ Installation and Setup
-
-### 1. Clone the Repository
-
+## Run locally
 ```bash
 git clone https://github.com/Rohama789-blip/Personal-Expense-Tracker.git
-```
-
-### 2. Navigate to the Project
-
-```bash
 cd Personal-Expense-Tracker
-```
-
-### 3. Create a Virtual Environment
-
-```bash
 python -m venv venv
-```
-
-Activate it on Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-### 4. Install Dependencies
-
-```bash
+venv\Scripts\activate        # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
-```
-
-### 5. Configure Firebase
-
-Configure your Firebase service account credentials using environment variables. For local development, keep sensitive credentials in a `backend/.env` file and never commit private keys to GitHub.
-
-### 6. Run the Application
-
-```bash
 uvicorn main:app --reload
 ```
+Open `http://localhost:8000/app`.
 
-Open the application at:
+## Configuration
+1. In Firebase, enable Google sign-in and add `localhost` to the authorized domains.
+2. Put one of these in `backend/.env`:
+   - `FIREBASE_CREDENTIALS_JSON`: the service account JSON as one line
+   - `FIREBASE_CREDENTIALS`: the path to the service account JSON file
+3. If you use your own Firebase project, replace the web config in `frontend/script.js`.
+4. Set the Firestore rules to deny direct access (`allow read, write: if false;`).
 
-`http://127.0.0.1:8000/app`
+Never commit the service account file or `.env`.
 
-## 🔐 Environment Variables
-
-Configure the Firebase credentials required by the backend:
-
-- `FIREBASE_CREDENTIALS_JSON` — Firebase service account JSON stored as an environment variable.
-- `FIREBASE_CREDENTIALS` — Optional path to a Firebase credentials JSON file for local development.
-
-Set the appropriate variable in your local `backend/.env` file or deployment environment.
-
-## 🚀 Deployment
-
-This project is deployed using Vercel.
-
-**Live URL:** https://personal-expense-tracker-rk.vercel.app/
-
-## 📄 License
-
-This project is created for learning and personal expense management purposes.
+## Author
+**Rohama Kulsoom**: [GitHub](https://github.com/Rohama789-blip) · [LinkedIn](https://www.linkedin.com/in/rohama-k-0b420b3a6/)
